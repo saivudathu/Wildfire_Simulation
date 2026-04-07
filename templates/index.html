@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wildfire Simulation</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+    <!-- Leaflet plugins -->
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <!-- Chart.js for time-series visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <!-- Three.js for 3D terrain visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Define OrbitControls for Three.js compatibility
+        if (typeof THREE !== 'undefined') {
+            // Simplified OrbitControls implementation
+            THREE.OrbitControls = function(camera, domElement) {
+                this.camera = camera;
+                this.domElement = domElement;
+                this.enabled = true;
+                this.target = new THREE.Vector3();
+                this.update = function() {};
+                this.dispose = function() {};
+            };
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/advanced-viz.js') }}"></script>
+</head>
+<body>
+    <div class="container">
+        <h1> Wildfire Simulation</h1>
+        <div id="controls">
+            <div class="control-group">
+                <label for="timeSlider">Time Step: <span id="timeDisplay">0</span> min</label>
+                <input type="range" id="timeSlider" min="0" max="11" value="0">
+            </div>
+            <div class="control-group">
+                <button id="playBtn" onclick="playSimulation()">▶️ Play</button>
+                <button id="stopBtn" onclick="stopSimulation()">⏹️ Stop</button>
+                <button id="resetBtn" onclick="resetSimulation()">🔄 Reset</button>
+                <button id="newSimBtn" onclick="runNewSimulation()">🔥 New Simulation</button>
+            </div>
+            <div class="control-group">
+                <button id="selectLocationBtn" onclick="toggleSelectionMode()">📍 Select Location</button>
+                <button id="weatherOverlayBtn" onclick="toggleWeatherOverlay()">🌤️ Weather</button>
+                <button id="terrainViewBtn" onclick="toggle3DTerrain()">🏔️ 3D View</button>
+                <button id="evacuationBtn" onclick="toggleEvacuationRoutes()">🚨 Evacuation</button>
+                <button id="chartsBtn" onclick="toggleCharts()">📊 Charts</button>
+            </div>
+            <div class="status" id="status">Loading simulation data...</div>
+        </div>
+        <div id="visualization-container" style="position: relative;">
+            <div id="map-search" class="map-search">
+                <input id="map-search-input" type="text" placeholder="Search place or lat,lng" />
+                <button id="map-search-btn" type="button">Search</button>
+            </div>
+            <div id="map"></div>
+            <div id="terrain3d" style="display: none;"></div>
+        </div>
+        
+        <!-- Advanced Visualization Panels -->
+        <div id="weather-panel" class="overlay-panel" style="display: none;">
+            <h3>Weather Overlay</h3>
+            <div class="weather-controls">
+                <label><input type="checkbox" id="windLayer"> Wind Patterns</label>
+                <label><input type="checkbox" id="temperatureLayer"> Temperature</label>
+                <label><input type="checkbox" id="humidityLayer"> Humidity</label>
+                <label><input type="checkbox" id="precipitationLayer"> Precipitation</label>
+            </div>
+        </div>
+        
+        <div id="evacuation-panel" class="overlay-panel" style="display: none;">
+            <h3>Evacuation Planning</h3>
+            <div class="evacuation-controls">
+                <button onclick="addEvacuationZone()">Add Evacuation Zone</button>
+                <button onclick="calculateRoutes()">Calculate Routes</button>
+                <button onclick="clearEvacuationData()">Clear All</button>
+                <div id="evacuation-info"></div>
+            </div>
+        </div>
+        
+        <div id="charts-panel" class="overlay-panel" style="display: none;">
+            <h3>Fire Metrics Timeline</h3>
+            <div class="chart-container">
+                <canvas id="fireMetricsChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="weatherChart"></canvas>
+            </div>
+        </div>
+        
+        <div id="info">
+            <div class="info-panel">
+                <h3>Simulation Info</h3>
+                <p><strong>Burned Area:</strong> <span id="burnedArea">0%</span></p>
+                <p><strong>Active Fires:</strong> <span id="activeFires">0</span></p>
+                <p><strong>Wind Speed:</strong> <span id="windSpeed">N/A</span></p>
+            </div>
+            <div class="info-panel">
+                <h3>Fire Severity Analysis</h3>
+                <p><strong>Severity Level:</strong> <span id="severityLevel">N/A</span></p>
+                <p><strong>Spread Rate:</strong> <span id="spreadRate">N/A</span></p>
+                <p><strong>Max Range:</strong> <span id="maxRange">N/A</span></p>
+            </div>
+            <div class="info-panel" id="weather-info">
+                <h3>Weather Conditions</h3>
+                <p><strong>Temperature:</strong> <span id="temperature">N/A</span></p>
+                <p><strong>Humidity:</strong> <span id="humidity">N/A</span></p>
+                <p><strong>Wind Direction:</strong> <span id="windDirection">N/A</span></p>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Initialize the application when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
